@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AtletikFind — Encontra. Reserva. Treina.</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand: #0057FF; --brand-d: #0040CC; --brand-l: #E8F0FF;
+  --accent: #FF5C00; --dark: #0A0E1A; --muted: #6B7280;
+  --border: #E5E7EB; --bg: #F7F8FC; --white: #FFFFFF;
+  --green: #059669; --gold: #D97706; --r: 14px;
+  --sh-lg: 0 12px 48px rgba(0,87,255,.14);
+}
+
+/* Global & Typography */
+body { font-family: 'Satoshi', sans-serif; background: var(--bg); color: var(--dark); margin: 0; }
+.text-blue { color: var(--brand); }
+.blur-overlay { filter: blur(4px); pointer-events: none; opacity: 0.6; }
+.upgrade-nudge { position: absolute; z-index: 5; background: rgba(0,87,255,0.9); color: white; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+/* 1. Logo Adjustment */
+.logo { font-weight: 900; letter-spacing: -.04em; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.logo span { color: var(--brand); }
+
+/* 3. Smart Search & 10. Explore Search */
+.search-container { background: white; border-radius: 20px; display: flex; align-items: center; box-shadow: var(--sh-lg); max-width: 850px; margin: 0 auto; height: 70px; }
+.search-box { flex: 1; padding: 0 20px; border-right: 1px solid var(--border); position: relative; }
+.search-box:last-child { border-right: none; }
+.dropdown-content { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh-lg); z-index: 50; }
+
+/* 5. Categorias "Mais Procurados" */
+.cat-wrapper { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; }
+.cat-item { flex: 0 0 160px; background: white; border: 1px solid var(--border); padding: 20px; border-radius: 16px; text-align: center; cursor: pointer; transition: 0.3s; }
+.cat-item:hover { border-color: var(--brand); transform: translateY(-3px); }
+
+/* 7. CoverFlex Modern Design */
+.cv-modern { background: linear-gradient(135deg, #0A0E1A 0%, #1F2937 100%); border-radius: 24px; padding: 40px; color: white; display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+.cv-modern::after { content: ''; position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(0,87,255,0.2) 0%, transparent 70%); }
+
+/* 11. LinkedIn Style Profiles & Dynamic Pricing */
+.price-tag-discount { color: var(--green); font-weight: 800; font-size: 0.8rem; background: var(--brand-l); padding: 2px 6px; border-radius: 4px; }
+
+/* 12 & 13. Plans Styling */
+.plan-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 40px; }
+.plan-card { background: white; padding: 40px; border-radius: 24px; border: 1px solid var(--border); position: relative; transition: 0.3s; }
+.plan-card.active-elite { border: 2px solid var(--brand); box-shadow: var(--sh-lg); }
+.toggle-wrap { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 30px; }
+.switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; inset: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+.slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--brand); }
+input:checked + .slider:before { transform: translateX(26px); }
+
+/* 10. Split Explore */
+.explore-split { display: grid; grid-template-columns: 45% 55%; height: 90vh; }
+.map-side { background: #e5e7eb; position: relative; }
+.list-side { overflow-y: auto; padding: 20px; }
+
+</style>
+</head>
+<body>
+
+<nav class="container" style="padding: 20px 0; display: flex; justify-content: space-between; align-items: center;">
+  <div class="logo" onclick="goView('home')">Atletik<span>Find</span></div>
+  <div style="display: flex; gap: 20px; font-weight: 500;">
+    <span onclick="goView('home')">Início</span>
+    <span onclick="goView('explore')">Explorar</span>
+    <span onclick="goView('plans')">Utilizadores</span>
+    <span onclick="goView('b2b')">Para Profissionais</span>
+  </div>
+</nav>
+
+<div id="v-home" class="view active">
+  <div class="section" style="background: var(--dark); color: white; text-align: center; padding: 100px 20px;">
+    <h1 style="font-size: 3.5rem; font-weight: 900;">Treina onde quiseres.</h1>
+    <p style="opacity: 0.7; max-width: 600px; margin: 20px auto;">Personal Trainers, fisioterapeutas, massagistas, ginásios, clubes de padel e similares — descobre, reserva e paga numa única plataforma[cite: 3].</p>
+    
+    <div class="search-container" style="margin-top: 50px;">
+      <div class="search-box">
+        <label style="color: var(--brand); font-size: 0.7rem; font-weight: 800; display: block; text-align: left;">O QUÊ?</label>
+        <input type="text" placeholder="Ex: Yoga, Padel..." style="border: none; outline: none; width: 100%; font-weight: 600;">
+      </div>
+      <div class="search-box">
+        <label style="color: var(--brand); font-size: 0.7rem; font-weight: 800; display: block; text-align: left;">ONDE?</label>
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <input type="text" placeholder="Oeiras, Lisboa..." style="border: none; outline: none; width: 80%; font-weight: 600;">
+          <span style="font-size: 0.8rem; cursor: pointer;">📍 Localização</span>
+        </div>
+      </div>
+      <div class="search-box">
+        <label style="color: var(--brand); font-size: 0.7rem; font-weight: 800; display: block; text-align: left;">QUANDO?</label>
+        <select style="border: none; font-weight: 600; width: 100%;">
+          <option>Hoje</option>
+          <option>Amanhã</option>
+          <option>Data específica</option>
+        </select>
+      </div>
+      <button style="background: var(--brand); color: white; border: none; height: 100%; padding: 0 40px; border-radius: 0 20px 20px 0; font-weight: 800; cursor: pointer;">PESQUISAR</button>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+      <div>
+        <h2 class="s-title">Mais procurados</h2>
+        <p class="s-sub">As tendências da tua região[cite: 5].</p>
+      </div>
+      <span class="text-blue" style="cursor: pointer; font-weight: 700;" onclick="goView('explore')">Ver mais →</span>
+    </div>
+    <div class="cat-wrapper">
+      <div class="cat-item">🏋️<br><b>Personal Trainer</b></div>
+      <div class="cat-item">🎾<br><b>Padel</b></div>
+      <div class="cat-item">🦴<br><b>Osteopata</b></div>
+      <div class="cat-item">🍎<br><b>Nutricionista</b></div>
+      <div class="cat-item">⚡<br><b>Hyrox</b></div>
+      <div class="cat-item">🥊<br><b>CrossFit</b></div>
+      <div class="cat-item">🧘<br><b>Yoga</b></div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div class="cv-modern">
+      <div style="flex: 1;">
+        <h2 style="font-size: 2rem; margin-bottom: 10px;">Falta um jogador?</h2>
+        <p style="opacity: 0.7;">Padel, Futebol 5, Futebol 7, Ténis & Squash[cite: 51].</p>
+        <div style="max-height: 300px; overflow-y: auto; margin-top: 20px; padding-right: 10px;">
+          <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between;">
+            <span>Padel Club Oeiras — 3km</span>
+            <b>20€/pessoa</b>
+          </div>
+          <div class="blur-overlay" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 10px;">
+            <span>Club Porto Salvo — Fora da zona free</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 0.4; text-align: center;">
+         <button class="btn-accent" style="padding: 15px 30px; border-radius: 50px;">Publicar Jogo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <h2 class="s-title">Profissionais em destaque</h2>
+    <div class="pro-grid">
+       <div class="pro-card" style="border: 2px solid #D97706;">
+         <div class="card-img">
+           <span class="badge" style="background: #D97706; color: white; position: absolute; top: 10px; left: 10px;">⚡ ELITE</span>
+         </div>
+         <div class="card-body">
+           <b>João Mendes</b> <span class="star">★★★★★</span>
+           <p style="font-size: 0.8rem; color: var(--muted);">Especialista em Hyrox </p>
+           <button class="btn-primary btn-full" style="margin-top: 10px;">Reservar</button>
+         </div>
+       </div>
+    </div>
+  </div>
+</div>
+
+<div id="v-plans" class="view">
+  <div class="container section" style="text-align: center;">
+    <h1 style="font-size: 3rem;">Atletik<span class="text-blue">Find</span></h1>
+    <p class="s-sub">Cria a tua conta grátis. Dá upgrade para poupares mais dinheiro e ter vantagens. Cancela quando quiseres[cite: 63, 64].</p>
+    
+    <div class="toggle-wrap">
+      <span>Mensal</span>
+      <label class="switch">
+        <input type="checkbox" id="planToggle">
+        <span class="slider"></span>
+      </label>
+      <span>Anual <small style="color: var(--green); font-weight: 800;">(Desconto)</small></span>
+    </div>
+
+    <div class="plan-container">
+      <div class="plan-card">
+        <h2>Free</h2>
+        <h3 style="font-size: 2.5rem; margin: 20px 0;">0€<small>/mês</small></h3>
+        <p style="text-align: left; font-size: 0.9rem;">✅ Pesquisa raio 5km <br>✅ AtiPoints Base<br>✅ Reservas Integradas</p>
+        <button class="btn-ghost btn-full">Começar agora</button>
+      </div>
+      <div class="plan-card active-elite">
+        <span class="badge-brand" style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 5px 15px;">MAIS POPULAR</span>
+        <h2>User Plus</h2>
+        <h3 style="font-size: 2.5rem; margin: 20px 0;">4,99€<small>/mês</small></h3>
+        <p style="text-align: left; font-size: 0.9rem;">✅ <b>Raio Ilimitado</b> [cite: 64]<br>✅ AtiPoints em Dobro<br>✅ Sem anúncios<br>✅ Exportação Seguros</p>
+        <button class="btn-primary btn-full">Upgrade agora</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Logic for Tab switching
+function goView(v) {
+  document.querySelectorAll('.view').forEach(e => e.classList.remove('active'));
+  document.getElementById('v-' + v).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// 11. Dynamic Pricing Logic Placeholder
+function checkDynamicPricing(slot) {
+  if (slot.occupancy < 30) {
+    return { discount: 20, message: "Dynamic Pricing Ativo: -20% para evitar slots vazios [cite: 17, 61]" };
+  }
+}
+</script>
+
+</body>
+</html>
